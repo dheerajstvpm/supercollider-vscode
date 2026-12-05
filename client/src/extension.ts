@@ -43,12 +43,19 @@ function getCommonMacOSPaths(): string[] {
 
 // Check if a file exists and is executable
 function isExecutable(filePath: string): boolean {
-	try {
-		const stats = fs.statSync(filePath);
-		return stats.isFile() && (stats.mode & fs.constants.S_IXUSR) !== 0;
-	} catch {
-		return false;
-	}
+    try {
+        const stats = fs.statSync(filePath);
+        if (!stats.isFile()) {
+            return false;
+        }
+        // Windows does not use POSIX S_IXUSR permission bits
+        if (process.platform === 'win32') {
+            return true;
+        }
+        return (stats.mode & fs.constants.S_IXUSR) !== 0;
+    } catch {
+        return false;
+    }
 }
 
 // Find sclang executable, trying common paths on macOS
